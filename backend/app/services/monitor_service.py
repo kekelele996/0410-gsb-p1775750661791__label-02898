@@ -9,6 +9,7 @@ from app.core.redis import redis_client
 from app.core.config import settings
 from app.services.price_service import price_service
 from app.services.alert_service import alert_service
+from app.services.webhook_service import webhook_service
 
 logger = logging.getLogger(__name__)
 
@@ -81,7 +82,7 @@ class MonitorService:
                 
                 if triggered_alerts:
                     logger.info(f"Triggered {len(triggered_alerts)} alerts")
-                    
+
                     # 广播预警通知
                     for alert in triggered_alerts:
                         await self.broadcast({
@@ -96,13 +97,26 @@ class MonitorService:
                                 "triggered_at": datetime.now().isoformat()
                             }
                         })
-                        
+
                         # 发布到Redis频道
                         await redis_client.publish("alerts:triggered", {
                             "alert_id": alert.id,
                             "alert_name": alert.name,
                             "current_price": current_price
                         })
+
+                        # 发送 Webhook 通知
+                        message = f"BTC价格{'突破' if alert.alert_type.value == 'above' else '跌破'} ${alert.target_price:.2f}，当前价格: ${current_price:.2f}"
+                        await webhook_service.send_alert_notification(
+                            db=db,
+                            user_id=alert.user_id,
+                            alert_id=alert.id,
+                            alert_name=alert.name,
+                            alert_type=alert.alert_type.value,
+                            target_price=alert.target_price,
+                            current_price=current_price,
+                            message=message
+                        )
                         
             except Exception as e:
                 logger.error(f"Failed to check alerts: {e}")
