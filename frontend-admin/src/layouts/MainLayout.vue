@@ -95,10 +95,15 @@ const UsersIcon = () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: '
   h('path', { d: 'M16 3.13a4 4 0 0 1 0 7.75' })
 ])
 
+const WebhookIcon = () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2' }, [
+  h('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' })
+])
+
 const menuItems = computed(() => {
   const items = [
     { path: '/', name: '仪表盘', icon: DashboardIcon },
     { path: '/alerts', name: '预警管理', icon: AlertIcon },
+    { path: '/webhooks', name: 'Webhook', icon: WebhookIcon },
     { path: '/history', name: '触发历史', icon: HistoryIcon }
   ]
   
