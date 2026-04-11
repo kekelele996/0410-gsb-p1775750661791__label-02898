@@ -32,3 +32,15 @@ api.interceptors.response.use(
 )
 
 export default api
+
+const getAuthHeader = () => {
+  const token = localStorage.getItem('token')
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+export const webhookApi = {
+  getWebhooks: () => api.get('/api/webhooks', { headers: getAuthHeader() }),
+  createWebhook: (data) => api.post('/api/webhooks', data, { headers: getAuthHeader() }),
+  updateWebhook: (id, data) => api.put(`/api/webhooks/${id}`, data, { headers: getAuthHeader() }),
+  deleteWebhook: (id) => api.delete(`/api/webhooks/${id}`, { headers: getAuthHeader() })
+}

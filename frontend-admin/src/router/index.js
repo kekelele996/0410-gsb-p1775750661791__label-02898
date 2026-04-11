@@ -33,6 +33,11 @@ const routes = [
         name: 'Users',
         component: () => import('../views/Users.vue'),
         meta: { requiresAdmin: true }
+      },
+      {
+        path: 'webhooks',
+        name: 'Webhooks',
+        component: () => import('../views/Webhooks.vue')
       }
     ]
   }
