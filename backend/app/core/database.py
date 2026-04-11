@@ -6,8 +6,11 @@ import logging
 logger = logging.getLogger(__name__)
 
 # 创建异步引擎
+database_url = settings.DATABASE_URL
+if database_url.startswith("sqlite:///"):
+    database_url = database_url.replace("sqlite:///", "sqlite+aiosqlite:///")
 engine = create_async_engine(
-    settings.DATABASE_URL.replace("sqlite:///", "sqlite+aiosqlite:///"),
+    database_url,
     echo=settings.DEBUG,
     future=True
 )

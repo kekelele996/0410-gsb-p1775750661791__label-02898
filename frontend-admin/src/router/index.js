@@ -29,6 +29,11 @@ const routes = [
         component: () => import('../views/History.vue')
       },
       {
+        path: 'webhooks',
+        name: 'Webhooks',
+        component: () => import('../views/Webhooks.vue')
+      },
+      {
         path: 'users',
         name: 'Users',
         component: () => import('../views/Users.vue'),
