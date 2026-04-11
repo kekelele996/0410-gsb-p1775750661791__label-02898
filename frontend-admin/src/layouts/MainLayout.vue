@@ -95,11 +95,21 @@ const UsersIcon = () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: '
   h('path', { d: 'M16 3.13a4 4 0 0 1 0 7.75' })
 ])
 
+const WebhookIcon = () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2' }, [
+  h('path', { d: 'M18 3a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3z' }),
+  h('path', { d: 'M18 12a3 3 0 0 0 3 3 3 3 0 0 0-3-3' }),
+  h('path', { d: 'M18 12v3M13 19H6a3 3 0 0 1 0-6h7' }),
+  h('path', { d: 'M10 6V3M6 6V3M14 13v3' }),
+  h('circle', { cx: '10', cy: '6', r: '1' }),
+  h('circle', { cx: '6', cy: '3', r: '1' })
+])
+
 const menuItems = computed(() => {
   const items = [
     { path: '/', name: '仪表盘', icon: DashboardIcon },
     { path: '/alerts', name: '预警管理', icon: AlertIcon },
-    { path: '/history', name: '触发历史', icon: HistoryIcon }
+    { path: '/history', name: '触发历史', icon: HistoryIcon },
+    { path: '/webhooks', name: 'Webhook管理', icon: WebhookIcon }
   ]
   
   if (authStore.isAdmin) {

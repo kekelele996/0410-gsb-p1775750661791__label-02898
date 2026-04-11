@@ -4,7 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from app.models.alert import Alert, AlertHistory, AlertType, AlertStatus
+from app.models.webhook import WebhookEvent
 from app.schemas.alert import AlertCreate, AlertUpdate
+from app.services.webhook_service import webhook_service
 
 logger = logging.getLogger(__name__)
 
@@ -108,25 +110,44 @@ class AlertService:
                 should_trigger = True
             
             if should_trigger:
-                # 创建触发记录
+                message = f"BTC价格{'突破' if alert.alert_type == AlertType.ABOVE else '跌破'} ${alert.target_price:.2f}，当前价格: ${current_price:.2f}"
+                
                 history = AlertHistory(
                     alert_id=alert.id,
                     triggered_price=current_price,
-                    message=f"BTC价格{'突破' if alert.alert_type == AlertType.ABOVE else '跌破'} ${alert.target_price:.2f}，当前价格: ${current_price:.2f}"
+                    message=message
                 )
                 db.add(history)
                 
-                # 更新预警状态
                 if not alert.is_repeat:
                     alert.status = AlertStatus.TRIGGERED
                 
-                triggered_alerts.append(alert)
+                triggered_alerts.append({
+                    "alert": alert,
+                    "current_price": current_price,
+                    "message": message
+                })
                 logger.info(f"Alert triggered: {alert.name}, price: {current_price}")
         
         if triggered_alerts:
             await db.commit()
+            
+            for item in triggered_alerts:
+                alert = item["alert"]
+                await webhook_service.send_webhook_notification(
+                    db,
+                    WebhookEvent.ALERT_TRIGGERED,
+                    user_id=alert.user_id,
+                    alert_id=alert.id,
+                    alert_name=alert.name,
+                    symbol=alert.symbol,
+                    alert_type=alert.alert_type,
+                    target_price=alert.target_price,
+                    current_price=item["current_price"],
+                    message=item["message"]
+                )
         
-        return triggered_alerts
+        return [item["alert"] for item in triggered_alerts]
     
     async def get_alert_histories(self, db: AsyncSession, user_id: int, limit: int = 50) -> List[AlertHistory]:
         """获取用户预警历史"""
