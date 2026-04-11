@@ -13,7 +13,7 @@ from app.core.redis import redis_client
 from app.core.scheduler import scheduler, start_scheduler, stop_scheduler, add_job
 from app.core.exceptions import AppException
 from app.models.user import User
-from app.api import auth, price, alerts, users, websocket
+from app.api import auth, price, alerts, users, websocket, webhooks
 from app.services.monitor_service import monitor_service
 
 # 配置日志
@@ -136,6 +136,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(price.router, prefix="/api")
 app.include_router(alerts.router, prefix="/api")
 app.include_router(users.router, prefix="/api")
+app.include_router(webhooks.router, prefix="/api")
 app.include_router(websocket.router)
 
 
